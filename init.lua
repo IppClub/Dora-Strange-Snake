@@ -90,13 +90,15 @@ end
 root:onTapBegan(tap)
 root:onTapMoved(function(t) if t.first and (m.state=='playing' or m.state=='ready') then m:setPaddle(t.location.x) end end)
 root:onMouseMove(function(t) inputX=t.location.x;inputY=t.location.y;worldX=t.worldLocation.x;if m.state=='playing' or m.state=='ready' then m:setPaddle(t.location.x) end end)
-root:onKeyDown(function(k)
- keys[k]=true
+local function command(k)
  if k=='Space' or k=='Return' then if m.state=='playing' then m:pause() else action() end
  elseif k=='Escape' or k=='P' then m:pause()
  elseif k=='R' then save();m=M.new();m:launch()
  elseif k=='M' then muted=not muted end
-end)
+end
+root:onKeyDown(function(k) keys[k]=true; command(k) end)
+local buttons={a="Space",start="Space",x="R",y="M"}
+root:onButtonDown(function(_,button) command(buttons[button]) end)
 root:onKeyUp(function(k) keys[k]=nil end)
 root:gslot('AppEvent',function(event) if event=='DidEnterBackground' then keys={};if m.state=='playing' or m.state=='ready' then m:pause() end;save() end end)
 local function showPopup()
@@ -129,7 +131,11 @@ root:schedule(function(dt)
  dt=math.min(dt,.05);time=time+dt
  local sz=D.View.size;if lastW~=sz.width or lastH~=sz.height then layout();lastW,lastH=sz.width,sz.height end
  if m.state=='playing' or m.state=='ready' then
-  local direction=((keys.Right or keys.D) and 1 or 0)-((keys.Left or keys.A) and 1 or 0)
+  local axis=D.Controller:getAxis(0,"leftx")
+  local right=keys.Right or keys.D or D.Controller:isButtonPressed(0,"dpright")
+  local left=keys.Left or keys.A or D.Controller:isButtonPressed(0,"dpleft")
+  local direction=(right and 1 or 0)-(left and 1 or 0)
+  if direction==0 and math.abs(axis)>.2 then direction=axis end
   if direction~=0 then m:setPaddle(m.paddle+direction*380*dt) end
  end
  m:update(dt)

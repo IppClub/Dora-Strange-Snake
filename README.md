@@ -42,3 +42,9 @@ The rule suite prints `SNAKE_TESTS_PASS` on success. To regenerate the included 
 ## License
 
 MIT, as specified in the repository's [LICENSE](../LICENSE). The artwork is procedural and the included sound effects are synthesized by `tools/make-assets.py`.
+
+## Dora SSR controls
+
+Drag the paddle or use Left/Right, D-pad or stick. Space/A starts and pauses. R/X restarts and M/Y toggles sound.
+
+[Play](https://dora-ssr.net/play/?game=strange-snake) · [Dora SSR](https://github.com/IppClub/Dora-SSR) · Open `init.lua` in the project root.
